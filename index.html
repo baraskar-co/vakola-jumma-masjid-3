@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vakola Jumma Masjid Connect</title>
+    
+    <!-- Third-Party Library for Accurate Qibla Calculation -->
+    <script src="https://cdn.jsdelivr.net/npm/adhan@3.1.2/dist/Adhan.min.js"></script>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&display=swap');
@@ -44,7 +48,7 @@
         .brand-box { text-align: left; }
         .brand-box h1 { 
             font-size: 17px; 
-            color: #044e33; /* Emerald Green */
+            color: #044e33; 
             font-weight: 800; 
             letter-spacing: -0.3px;
             text-transform: uppercase;
@@ -68,7 +72,7 @@
             position: relative;
         }
         
-        .hero-hijri-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; background: rgba(255, 255, 255, 0.18); padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 12px; color: #fef08a; /* Goldish text */ }
+        .hero-hijri-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; background: rgba(255, 255, 255, 0.18); padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 12px; color: #fef08a; }
         .hero-countdown-label { font-size: 12px; opacity: 0.85; font-weight: 500; }
         .hero-countdown-time { font-size: 28px; font-weight: 800; margin: 2px 0 6px 0; letter-spacing: -0.5px; color: #ffffff; }
         .hero-prayer-sub { font-size: 12px; opacity: 0.75; font-weight: 500; }
@@ -84,7 +88,6 @@
         .p-azan { color: #64748b; font-size: 13.5px; font-weight: 500; }
         .p-jamat { color: #044e33; font-size: 14px; font-weight: 800; }
 
-        /* Premium Dual-Language Hadees Tab Layout */
         .h-card { 
             background: #fbfdfc; border: 1px solid #cce3da; border-radius: 18px; padding: 18px; text-align: left; box-shadow: 0 4px 12px rgba(4, 78, 51, 0.04); margin-bottom: 15px;
         }
@@ -148,11 +151,11 @@
             <div class="hero-prayer-sub" id="countdown-sub">Gathering data schedules...</div>
         </div>
 
-        <div class="section-header">Prayer Schedule</div>
+        <div class="section-header" id="schedule-title">Prayer Schedule</div>
         <div class="prayer-list-wrapper">
             <div class="grid-header"><div>Namaz</div><div>Azan</div><div>Jamat</div></div>
             <div class="prayer-row-card" id="row-fajr"><div class="p-name">Fajr</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
-            <div class="prayer-row-card" id="row-dhuhr"><div class="p-name">Dhuhr</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
+            <div class="prayer-row-card" id="row-dhuhr"><div class="p-name" id="dhuhr-label-text">Dhuhr</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
             <div class="prayer-row-card" id="row-asr"><div class="p-name">Asr</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
             <div class="prayer-row-card" id="row-maghrib"><div class="p-name">Maghrib</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
             <div class="prayer-row-card" id="row-isha"><div class="p-name">Isha</div><div class="p-azan">--</div><div class="p-jamat">--</div></div>
@@ -174,15 +177,15 @@
 
     <!-- TAB 3: QIBLA -->
     <div id="tab-qibla" class="app-tab">
-        <div class="section-header">Qibla Direction Pointer</div>
+        <div class="section-header">Accurate Qibla Locator</div>
         <div class="qibla-box">
-            <p style="font-size: 13px; color:#64748b; text-align:center; padding:0 20px;">Rotate your device. Align the red compass needle with the Kaaba icon marker.</p>
+            <p id="qibla-status-text" style="font-size: 13px; color:#64748b; text-align:center; padding:0 20px; margin-bottom: 5px;">Calibrating accurate GPS direction...</p>
             <div class="compass-dial" id="compassRing">
                 <div class="kaaba-marker">🕋</div>
                 <div class="needle"></div>
             </div>
             <div class="input-box" style="width: 85%;" id="desktop-simulator-utility">
-                <label>Simulate Angle Rotation (Desktop Testing)</label>
+                <label>Simulate Phone Heading (Testing)</label>
                 <input type="range" min="0" max="360" value="0" style="accent-color:#044e33;" oninput="executeManualRotation(this.value)">
             </div>
         </div>
@@ -201,12 +204,15 @@
             <div class="input-box"><label>Hijri Calendar Date Display String</label><input type="text" id="in-hijri"></div>
             
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                <div class="input-box"><label>Fajr Azan / Jamat</label><input type="text" id="in-fajr-a"><input type="text" id="in-fajr-j"></div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="input-box"><label>Fajr Azan / Jamat</label><input type="text" id="in-fajr-a"><input type="text" id="in-fajr-j"></div>
                 <div class="input-box"><label>Dhuhr Azan / Jamat</label><input type="text" id="in-dhuhr-a"><input type="text" id="in-dhuhr-j"></div>
+                <div class="input-box"><label>Friday Azan / Jummah Jamat</label><input type="text" id="in-jummah-a"><input type="text" id="in-jummah-j"></div>
                 <div class="input-box"><label>Asr Azan / Jamat</label><input type="text" id="in-asr-a"><input type="text" id="in-asr-j"></div>
-                <div class="input-box"><label>Maghrib Azan / Jamat</label><input type="text" id="in-maghrib-a"><input type="text" id="in-maghrib-j"></div>
             </div>
-            <div class="input-box"><label>Isha Azan / Jamat</label><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;"><input type="text" id="in-isha-a"><input type="text" id="in-isha-j"></div></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="input-box"><label>Maghrib Azan / Jamat</label><input type="text" id="in-maghrib-a"><input type="text" id="in-maghrib-j"></div>
+                <div class="input-box"><label>Isha Azan / Jamat</label><input type="text" id="in-isha-a"><input type="text" id="in-isha-j"></div>
+            </div>
             
             <div class="action-row">
                 <button class="control-btn btn-cancel" onclick="switchActiveTab('home')">Discard</button>
@@ -229,6 +235,7 @@
         hijri_date: "28 Dhul-Qadah 1447",
         fajr:    { azan: "04:40 AM", jamat: "05:10 AM", rawJamat: "05:10" },
         dhuhr:   { azan: "12:35 PM", jamat: "01:15 PM", rawJamat: "13:15" },
+        jummah:  { azan: "12:35 PM", jamat: "01:15 PM", rawJamat: "13:15" }, 
         asr:     { azan: "05:05 PM", jamat: "05:30 PM", rawJamat: "17:30" },
         maghrib: { azan: "07:15 PM", jamat: "07:20 PM", rawJamat: "19:20" },
         isha:    { azan: "08:45 PM", jamat: "09:15 PM", rawJamat: "21:15" }
@@ -268,23 +275,63 @@
         isha: {
             tag: "Isha Congregation / इशा की जमात",
             en: "Whoever prays the Isha prayer in congregation, it is as if he has spent half the night in prayer.",
-            hi: "जिसने इशा की नमाज़ जमात के साथ पढ़ी, मानो उसने आधी रात इबादत (प्रार्थना) में गुज़ारी।",
+            hi: "जिसने इशा की नमाज़ जमात के साथ पढ़ी, मानो उसने आधी रात इबादत (प्रार्थना) में गुज़ारी।",
             ref: "— Sahih Muslim / सहीह मुस्लिम"
         }
     };
 
     let activeDatabaseState = JSON.parse(localStorage.getItem('vj_masjid_db')) || initialDbSeedValues;
+    if (!activeDatabaseState.jummah) { activeDatabaseState.jummah = { ...initialDbSeedValues.jummah }; }
+
+    let calculatedQiblaDirection = 271.48; // Default fallback precision angle optimized for Mumbai region
+
+    function initializeAccurateQibla() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const userLatitude = position.coords.latitude;
+                    const userLongitude = position.coords.longitude;
+                    
+                    // Adhan.js computing live Qibla bearing setup dynamically
+                    const userCoordinates = new adhan.Coordinates(userLatitude, userLongitude);
+                    calculatedQiblaDirection = adhan.Qibla(userCoordinates);
+                    
+                    document.getElementById('qibla-status-text').innerText = "GPS Connected. Align the red compass needle with the Kaaba marker.";
+                },
+                (error) => {
+                    document.getElementById('qibla-status-text').innerText = "Using Location Profile. Align red needle with Kaaba marker.";
+                }
+            );
+        }
+    }
 
     function renderDynamicApplicationViews() {
         document.getElementById('notice').innerText = activeDatabaseState.notice;
         document.getElementById('hijri-text').innerText = activeDatabaseState.hijri_date;
 
+        const isTodayFriday = new Date().getDay() === 5;
+        const dhuhrLabelNode = document.getElementById('dhuhr-label-text');
+        const scheduleTitleNode = document.getElementById('schedule-title');
+        
+        if (isTodayFriday) {
+            dhuhrLabelNode.innerText = "Jummah";
+            scheduleTitleNode.innerText = "Friday Prayer Schedule";
+        } else {
+            dhuhrLabelNode.innerText = "Dhuhr";
+            scheduleTitleNode.innerText = "Prayer Schedule";
+        }
+
         const prayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
         prayerKeys.forEach(p => {
             const rowCard = document.getElementById('row-' + p);
             if(rowCard) {
-                rowCard.querySelector('.p-azan').innerText = activeDatabaseState[p].azan;
-                rowCard.querySelector('.p-jamat').innerText = activeDatabaseState[p].jamat;
+                if (p === 'dhuhr' && isTodayFriday) {
+                    rowCard.querySelector('.p-azan').innerText = activeDatabaseState.jummah.azan;
+                    rowCard.querySelector('.p-jamat').innerText = activeDatabaseState.jummah.jamat;
+                } else {
+                    rowCard.querySelector('.p-azan').innerText = activeDatabaseState[p].azan;
+                    rowCard.querySelector('.p-jamat').innerText = activeDatabaseState[p].jamat;
+                }
             }
         });
         calculateCountdownEngine();
@@ -314,6 +361,8 @@
             document.getElementById('in-fajr-j').value = activeDatabaseState.fajr.jamat;
             document.getElementById('in-dhuhr-a').value = activeDatabaseState.dhuhr.azan;
             document.getElementById('in-dhuhr-j').value = activeDatabaseState.dhuhr.jamat;
+            document.getElementById('in-jummah-a').value = activeDatabaseState.jummah.azan;
+            document.getElementById('in-jummah-j').value = activeDatabaseState.jummah.jamat;
             document.getElementById('in-asr-a').value = activeDatabaseState.asr.azan;
             document.getElementById('in-asr-j').value = activeDatabaseState.asr.jamat;
             document.getElementById('in-maghrib-a').value = activeDatabaseState.maghrib.azan;
@@ -348,6 +397,8 @@
         activeDatabaseState.fajr.jamat = document.getElementById('in-fajr-j').value;
         activeDatabaseState.dhuhr.azan = document.getElementById('in-dhuhr-a').value;
         activeDatabaseState.dhuhr.jamat = document.getElementById('in-dhuhr-j').value;
+        activeDatabaseState.jummah.azan = document.getElementById('in-jummah-a').value;
+        activeDatabaseState.jummah.jamat = document.getElementById('in-jummah-j').value;
         activeDatabaseState.asr.azan = document.getElementById('in-asr-a').value;
         activeDatabaseState.asr.jamat = document.getElementById('in-asr-j').value;
         activeDatabaseState.maghrib.azan = document.getElementById('in-maghrib-a').value;
@@ -357,6 +408,7 @@
 
         activeDatabaseState.fajr.rawJamat = parseTo24HourTime(activeDatabaseState.fajr.jamat, 'fajr');
         activeDatabaseState.dhuhr.rawJamat = parseTo24HourTime(activeDatabaseState.dhuhr.jamat, 'dhuhr');
+        activeDatabaseState.jummah.rawJamat = parseTo24HourTime(activeDatabaseState.jummah.jamat, 'jummah');
         activeDatabaseState.asr.rawJamat = parseTo24HourTime(activeDatabaseState.asr.jamat, 'asr');
         activeDatabaseState.maghrib.rawJamat = parseTo24HourTime(activeDatabaseState.maghrib.jamat, 'maghrib');
         activeDatabaseState.isha.rawJamat = parseTo24HourTime(activeDatabaseState.isha.jamat, 'isha');
@@ -367,19 +419,20 @@
     }
 
     function calculateCountdownEngine() {
+        const phoneNow = new Date();
+        const isTodayFriday = phoneNow.getDay() === 5;
+
         const orderOfPrayers = [
             { id: 'fajr', label: 'Fajr Jamat' },
-            { id: 'dhuhr', label: 'Dhuhr Jamat' },
+            { id: isTodayFriday ? 'jummah' : 'dhuhr', label: isTodayFriday ? 'Jummah Jamat' : 'Dhuhr Jamat' },
             { id: 'asr', label: 'Asr Jamat' },
             { id: 'maghrib', label: 'Maghrib Jamat' },
             { id: 'isha', label: 'Isha Jamat' }
         ];
 
-        const phoneNow = new Date();
         const currentHours = phoneNow.getHours();
         const currentMinutes = phoneNow.getMinutes();
         const currentSeconds = phoneNow.getSeconds();
-        const isFriday = phoneNow.getDay() === 5; 
         const totalCurrentSeconds = (currentHours * 3600) + (currentMinutes * 60) + currentSeconds;
 
         let selectedTarget = null;
@@ -415,7 +468,8 @@
         }
 
         document.querySelectorAll('.prayer-row-card').forEach(el => el.classList.remove('next-active'));
-        const activeCardNode = document.getElementById('row-' + selectedTarget.id);
+        const visualRowId = (selectedTarget.id === 'jummah') ? 'row-dhuhr' : 'row-' + selectedTarget.id;
+        const activeCardNode = document.getElementById(visualRowId);
         if (activeCardNode) activeCardNode.classList.add('next-active');
 
         let hrs = Math.floor(timeRemainingSeconds / 3600);
@@ -425,10 +479,15 @@
         document.getElementById('countdown-label').innerText = `Time until ${selectedTarget.label}`;
         document.getElementById('countdown-timer').innerText = 
             `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        document.getElementById('countdown-sub').innerText = `Scheduled at ${activeDatabaseState[selectedTarget.id].jamat}`;
+        
+        const runtimeTargetId = selectedTarget.id;
+        document.getElementById('countdown-sub').innerText = `Scheduled at ${activeDatabaseState[runtimeTargetId].jamat}`;
 
-        let activeHadith = hadithDatabase[currentActivePrayerId];
-        if (isFriday && (currentActivePrayerId === 'dhuhr' || currentActivePrayerId === 'fajr')) {
+        let currentEffectiveHadithKey = currentActivePrayerId;
+        if (currentActivePrayerId === 'jummah') currentEffectiveHadithKey = 'jummah';
+        
+        let activeHadith = hadithDatabase[currentEffectiveHadithKey];
+        if (isTodayFriday && (currentEffectiveHadithKey === 'dhuhr' || currentEffectiveHadithKey === 'fajr')) {
             activeHadith = hadithDatabase['jummah']; 
         }
 
@@ -438,30 +497,42 @@
                 <div class="section-header">Hadith Daily Reminders / हदीस रिमाइन्डर</div>
                 <div class="h-card">
                     <div class="h-tag">${activeHadith.tag}</div>
-                    
                     <div class="lang-block">
                         <div class="lang-label">English</div>
                         <div class="h-quote-en">"${activeHadith.en}"</div>
                     </div>
-                    
                     <div class="lang-block" style="margin-bottom:5px;">
                         <div class="lang-label">हिन्दी</div>
                         <div class="h-quote-hi">"${activeHadith.hi}"</div>
                     </div>
-                    
                     <div class="h-ref">${activeHadith.ref}</div>
                 </div>
             `;
         }
     }
 
-    function rotateCompass(deg) {
-        document.getElementById('compassRing').style.transform = `rotate(${-deg}deg)`;
+    function rotateCompass(deviceHeading) {
+        // True North correction based on Adhan third party calculation library variables offset
+        const totalRotationOffset = deviceHeading - calculatedQiblaDirection;
+        document.getElementById('compassRing').style.transform = `rotate(${-totalRotationOffset}deg)`;
     }
 
-    function executeManualRotation(deg) { rotateCompass(deg); }
+    function executeManualRotation(sliderValue) { rotateCompass(sliderValue); }
 
     if (window.DeviceOrientationEvent) {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            window.addEventListener('click', function() {
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') { attachOrientationEngine(); }
+                    });
+            }, { once: true });
+        } else {
+            attachOrientationEngine();
+        }
+    }
+
+    function attachOrientationEngine() {
         window.addEventListener('deviceorientation', function(ev) {
             if(ev.webkitCompassHeading) {
                 rotateCompass(ev.webkitCompassHeading);
@@ -473,6 +544,8 @@
         }, true);
     }
 
+    // Launch background modules
+    initializeAccurateQibla();
     setInterval(calculateCountdownEngine, 1000);
     renderDynamicApplicationViews();
 </script>
